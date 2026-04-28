@@ -1,0 +1,11 @@
+[package]
+name = "schemewasm-vm"
+version = "0.1.0"
+edition = "2021"
+authors = ["Scheme WASM Contributors"]
+description = "Virtual machine and runtime for Scheme WASM"
+
+[dependencies]
+schemewasm-core = { path = "../schemewasm-core" }
+schemewasm-bytecode = { path = "../schemewasm-bytecode" }
+serde = { workspace = true }
