@@ -1,0 +1,51 @@
+[package]
+name = "schemewasm"
+version = "0.1.0"
+edition = "2021"
+authors = ["Scheme WASM Contributors"]
+description = "A Scheme implementation that compiles to WebAssembly"
+repository = "https://github.com/mjgil/schemewasm"
+license = "ISC"
+keywords = ["scheme", "wasm", "compiler", "interpreter", "lisp"]
+categories = ["wasm", "compilers", "interpreters"]
+readme = "../README.md"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+# Features
+# - engine: enables schemewasm-engine crate (default)
+# - wasm-js: enables schemewasm-wasm-api for JS bindings
+# - raw-abi: enables schemewasm-rawabi for raw C-style exports
+# - direct-wasm: enables schemewasm-direct-wasm for direct Wasm backend
+#   (includes wasm-encoder dependency for Wasm backend tests)
+[features]
+default = ["engine"]
+engine = ["schemewasm-engine"]
+wasm-js = ["schemewasm-wasm-api"]
+raw-abi = ["schemewasm-rawabi"]
+direct-wasm = ["schemewasm-direct-wasm", "schemewasm-analyze", "schemewasm-compiler", "wasm-encoder"]
+
+[dependencies]
+schemewasm-core = { path = "../schemewasm-core", features = ["serde"] }
+schemewasm-reader = { path = "../schemewasm-reader", features = ["serde"] }
+schemewasm-engine = { path = "../schemewasm-engine", optional = true }
+schemewasm-wasm-api = { path = "../schemewasm-wasm-api", optional = true }
+schemewasm-rawabi = { path = "../schemewasm-rawabi", optional = true }
+schemewasm-direct-wasm = { path = "../schemewasm-direct-wasm", optional = true }
+schemewasm-analyze = { path = "../schemewasm-analyze", optional = true }
+schemewasm-compiler = { path = "../schemewasm-compiler", optional = true }
+schemewasm-expand = { path = "../schemewasm-expand", optional = true }
+schemewasm-vm = { path = "../schemewasm-vm", optional = true }
+wasm-bindgen = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+wasm-encoder = { version = "0.247.0", optional = true }
+
+[dev-dependencies]
+cap.workspace = true
+criterion.workspace = true
+wasmparser.workspace = true
+
+[package.metadata.wasm-pack.profile.release]
+wasm-opt = false
