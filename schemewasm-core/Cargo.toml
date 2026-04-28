@@ -1,0 +1,13 @@
+[package]
+name = "schemewasm-core"
+version = "0.1.0"
+edition = "2021"
+authors = ["Scheme WASM Contributors"]
+description = "Core data types for Scheme WASM implementation"
+
+[features]
+default = ["serde"]
+serde = ["serde/derive"]
+
+[dependencies]
+serde = { workspace = true }
