@@ -1,0 +1,10 @@
+[package]
+name = "schemewasm-bytecode"
+version = "0.1.0"
+edition = "2021"
+authors = ["Scheme WASM Contributors"]
+description = "Bytecode instruction set and disassembly for Scheme WASM"
+
+[dependencies]
+schemewasm-core = { path = "../schemewasm-core" }
+serde = { workspace = true }
