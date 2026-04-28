@@ -1,0 +1,12 @@
+[package]
+name = "schemewasm-analyze"
+version = "0.1.0"
+edition = "2021"
+authors = ["Scheme WASM Contributors"]
+description = "Semantic analysis for Scheme WASM"
+
+[dependencies]
+schemewasm-core = { path = "../schemewasm-core" }
+schemewasm-expand = { path = "../schemewasm-expand" }
+schemewasm-reader = { path = "../schemewasm-reader" }
+serde = { workspace = true }
