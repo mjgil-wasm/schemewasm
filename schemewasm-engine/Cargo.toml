@@ -1,0 +1,17 @@
+[package]
+name = "schemewasm-engine"
+version = "0.1.0"
+edition = "2021"
+authors = ["Scheme WASM Contributors"]
+description = "Engine orchestrating parse, expand, analyze, compile, and VM execution"
+
+[dependencies]
+schemewasm-core = { path = "../schemewasm-core" }
+schemewasm-reader = { path = "../schemewasm-reader" }
+schemewasm-expand = { path = "../schemewasm-expand" }
+schemewasm-analyze = { path = "../schemewasm-analyze" }
+schemewasm-bytecode = { path = "../schemewasm-bytecode" }
+schemewasm-compiler = { path = "../schemewasm-compiler" }
+schemewasm-vm = { path = "../schemewasm-vm" }
+serde = { workspace = true }
+serde_json = { workspace = true }
