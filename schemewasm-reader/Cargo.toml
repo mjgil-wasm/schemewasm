@@ -1,0 +1,14 @@
+[package]
+name = "schemewasm-reader"
+version = "0.1.0"
+edition = "2021"
+authors = ["Scheme WASM Contributors"]
+description = "Tokenizer and parser for Scheme WASM"
+
+[features]
+default = ["serde"]
+serde = ["schemewasm-core/serde"]
+
+[dependencies]
+schemewasm-core = { path = "../schemewasm-core", features = ["serde"] }
+serde = { workspace = true }
