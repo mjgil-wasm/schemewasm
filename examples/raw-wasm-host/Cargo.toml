@@ -1,0 +1,12 @@
+[package]
+name = "raw-wasm-host"
+version = "0.1.0"
+edition = "2021"
+authors = ["Scheme WASM Contributors"]
+description = "Example demonstrating schemewasm's raw Wasm ABI"
+
+[dependencies]
+schemewasm-rawabi = { path = "../../schemewasm-rawabi" }
+
+[features]
+default = []
