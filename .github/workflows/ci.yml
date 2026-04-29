@@ -1,0 +1,135 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  fmt:
+    name: Rustfmt
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: 1.85.0
+          components: rustfmt
+      - name: Check formatting
+        run: cargo fmt --all -- --check
+
+  clippy:
+    name: Clippy
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: 1.85.0
+          components: clippy
+      - name: Run clippy
+        run: cargo clippy --workspace --all-targets --all-features -- -D warnings
+
+  test:
+    name: Test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: 1.85.0
+      - name: Run release-mode tests
+        run: cargo test --release --workspace --all-features
+      - name: Run lcov coverage tests
+        run: |
+          cargo test --test lcov_* --release
+          cargo test -p schemewasm-core --test lcov_* --release
+          cargo test -p schemewasm-reader --test lcov_* --release
+          cargo test -p schemewasm-expand --test lcov_* --release
+          cargo test -p schemewasm-analyze --test lcov_* --release
+          cargo test -p schemewasm-bytecode --test lcov_* --release
+          cargo test -p schemewasm-vm --test lcov_* --release
+          cargo test -p schemewasm-engine --test lcov_* --release
+
+  docs:
+    name: Docs Build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: 1.85.0
+      - name: Build docs
+        run: cargo doc --workspace --all-features --no-deps
+
+  wasm:
+    name: Wasm Build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: 1.85.0
+      - name: Add wasm target
+        run: rustup target add wasm32-unknown-unknown
+      - name: Build wasm target
+        run: cargo build -p schemewasm --release --target wasm32-unknown-unknown --all-features
+
+  wasm-pack-browser:
+    name: Wasm-Pack Browser Package
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: 1.85.0
+      - name: Install wasm-pack
+        uses: taiki-e/install-action@v2
+        with:
+          tool: wasm-pack
+      - name: Add wasm target
+        run: rustup target add wasm32-unknown-unknown
+      - name: Build browser package
+        run: wasm-pack build schemewasm --target web --release --out-dir ../pkg-browser
+      - name: Smoke test artifacts
+        run: |
+          ls -la ./pkg-browser/
+          test -f ./pkg-browser/schemewasm_bg.wasm
+          test -f ./pkg-browser/schemewasm.js
+          test -f ./pkg-browser/schemewasm.d.ts
+          grep -q "evalStructured" ./pkg-browser/schemewasm.d.ts
+          grep -q "getOutput" ./pkg-browser/schemewasm.d.ts
+
+  wasm-pack-node:
+    name: Wasm-Pack Node Package
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: 1.85.0
+      - name: Install wasm-pack
+        uses: taiki-e/install-action@v2
+        with:
+          tool: wasm-pack
+      - name: Add wasm target
+        run: rustup target add wasm32-unknown-unknown
+      - name: Build Node package
+        run: wasm-pack build schemewasm --target nodejs --release --out-dir ../pkg-node
+      - name: Smoke test Node package
+        run: |
+          test -f ./pkg-node/schemewasm_bg.wasm
+          test -f ./pkg-node/schemewasm.js
+          node - <<'NODE'
+          const { Scheme } = require('./pkg-node/schemewasm.js');
+          const scheme = new Scheme();
+          if (scheme.eval('(+ 2 3)') !== '5') process.exit(1);
+          scheme.eval('(define x 41)');
+          if (scheme.eval('x') !== '41') process.exit(1);
+          const out = scheme.getOutput();
+          console.log('Node.js smoke test passed');
+          NODE
