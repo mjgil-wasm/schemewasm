@@ -1,0 +1,46 @@
+*.asm
+*.pdb
+*.wasm
+*.js
+!.gitignore
+!.github/
+
+# wasm-pack build output
+schemewasm/demo/
+demo/*.wasm
+demo/*.js
+pkg-node/*.wasm
+pkg-node/*.js
+pkg/*.wasm
+pkg/*.js
+
+# Build output
+target/
+
+# Dependencies
+node_modules/
+
+# Generated files
+repomix-output.xml
+
+# Coverage and build artifacts
+coverage/
+lcov.info
+
+# Work directories and temp files
+data/
+mnt/
+schemewasm-compiler/src/lib.rs.orig
+schemewasm-direct-wasm/Cargo.toml.orig
+schemewasm-direct-wasm/src/lib.rs.orig
+schemewasm-engine/src/lib.rs.orig
+schemewasm-vm/src/lib.rs.orig
+schemewasm/src/backend/mod.rs.orig
+schemewasm/src/vm_call_fix.txt
+
+# IDE and editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
