@@ -1,0 +1,13 @@
+[package]
+name = "schemewasm-direct-wasm"
+version = "0.1.0"
+edition = "2021"
+authors = ["Scheme WASM Contributors"]
+description = "Direct Scheme to WebAssembly backend"
+
+[dependencies]
+schemewasm-core = { path = "../schemewasm-core" }
+schemewasm-engine = { path = "../schemewasm-engine" }
+schemewasm-expand = { path = "../schemewasm-expand" }
+schemewasm-reader = { path = "../schemewasm-reader" }
+serde = { workspace = true }
