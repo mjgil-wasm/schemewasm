@@ -1,0 +1,14 @@
+[package]
+name = "schemewasm-compiler"
+version = "0.1.0"
+edition = "2021"
+authors = ["Scheme WASM Contributors"]
+description = "Compiler from analyzed AST to bytecode for Scheme WASM"
+
+[dependencies]
+schemewasm-core = { path = "../schemewasm-core" }
+schemewasm-analyze = { path = "../schemewasm-analyze" }
+schemewasm-bytecode = { path = "../schemewasm-bytecode" }
+schemewasm-expand = { path = "../schemewasm-expand" }
+schemewasm-reader = { path = "../schemewasm-reader" }
+serde = { workspace = true }
