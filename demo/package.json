@@ -1,0 +1,31 @@
+{
+  "name": "schemewasm",
+  "type": "module",
+  "collaborators": [
+    "Scheme WASM Contributors"
+  ],
+  "description": "A Scheme implementation that compiles to WebAssembly",
+  "version": "0.1.0",
+  "license": "ISC",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/mjgil/schemewasm"
+  },
+  "files": [
+    "schemewasm_bg.wasm",
+    "schemewasm.js",
+    "schemewasm.d.ts"
+  ],
+  "main": "schemewasm.js",
+  "types": "schemewasm.d.ts",
+  "sideEffects": [
+    "./snippets/*"
+  ],
+  "keywords": [
+    "scheme",
+    "wasm",
+    "compiler",
+    "interpreter",
+    "lisp"
+  ]
+}
