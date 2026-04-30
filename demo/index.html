@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Scheme Wasm Demo</title>
+    <style>
+        body { font-family: monospace; padding: 20px; max-width: 800px; margin: 0 auto; }
+        #result { background: #f0f0f0; padding: 10px; margin: 10px 0; white-space: pre-wrap; min-height: 40px; }
+        button { margin: 5px; padding: 8px 16px; cursor: pointer; }
+        input { width: 400px; padding: 8px; font-family: monospace; }
+        h1 { color: #333; }
+        .section { margin: 20px 0; }
+        .examples { margin: 10px 0; }
+    </style>
+</head>
+<body>
+    <h1>Scheme Wasm</h1>
+    <p>A Scheme implementation written in Rust that compiles to WebAssembly.</p>
+
+    <div class="section">
+        <h3>Try it:</h3>
+        <input id="code" value="(+ 2 3)" placeholder="Enter Scheme code">
+        <button onclick="runCode()">Eval</button>
+        <div id="result"></div>
+    </div>
+
+    <div class="section">
+        <h3>Examples:</h3>
+        <div class="examples">
+            <button data-expr="(+ 2 3)">(+ 2 3)</button>
+            <button data-expr="(* 7 8)">(* 7 8)</button>
+            <button data-expr="(- 10 3)">(- 10 3)</button>
+            <button data-expr="(/ 20 4)">(/ 20 4)</button>
+        </div>
+        <div class="examples">
+            <button data-expr="(begin (define x 10) (+ x 5))">(begin (define x 10) (+ x 5))</button>
+            <button data-expr="(lambda (x) (+ x 1))">(lambda (x) (+ x 1))</button>
+            <button data-expr="((lambda (x) (+ x 1)) 5)">((lambda (x) (+ x 1)) 5)</button>
+        </div>
+        <div class="examples">
+            <button data-expr="(if (&gt; 5 3) &quot;yes&quot; &quot;no&quot;)">(if (> 5 3) "yes" "no")</button>
+            <button data-expr="(if (&lt; 2 1) &quot;true&quot; &quot;false&quot;)">(if (< 2 1) "true" "false")</button>
+        </div>
+        <div class="examples">
+            <button data-expr="'(1 2 3)">'(1 2 3)</button>
+            <button data-expr="'hello">'hello</button>
+            <button data-expr="'(1 2 3)">'(1 2 3)</button>
+        </div>
+        <div class="examples">
+            <button data-expr="(let ((x 5) (y 3)) (+ x y))">(let ((x 5) (y 3)) (+ x y))</button>
+            <button data-expr="(begin 1 2 3)">(begin 1 2 3)</button>
+            <button data-expr="(begin (define x 10) (set! x 20) x)">(set! x 20) x [with define]</button>
+        </div>
+        <div class="examples">
+            <button data-expr="(cons 1 (cons 2 (cons 3 ())))">(cons 1 (cons 2 (cons 3 ())))</button>
+            <button data-expr="(list 1 2 3 4 5)">(list 1 2 3 4 5)</button>
+            <button data-expr="(car '(1 2 3))">(car '(1 2 3))</button>
+            <button data-expr="(cdr '(1 2 3))">(cdr '(1 2 3))</button>
+        </div>
+        <div class="examples">
+            <button data-expr="#t">#t</button>
+            <button data-expr="#f">#f</button>
+            <button data-expr="(not #t)">(not #t)</button>
+            <button data-expr="(not #f)">(not #f)</button>
+        </div>
+        <div class="examples">
+            <button data-expr="&quot;hello world&quot;">"hello world"</button>
+            <button data-expr="#\a">#\a</button>
+            <button data-expr="#\newline">#\newline</button>
+        </div>
+    </div>
+
+    <div class="section">
+        <h3>Scheme Features:</h3>
+        <ul>
+            <li>Numbers (f64), booleans, characters, symbols, strings</li>
+            <li>Pairs and lists, vectors</li>
+            <li>Closures (lambda) with lexical scope</li>
+            <li>Arithmetic: +, -, *, /, =, &lt;, &gt;, &lt;=, &gt;=</li>
+            <li>Special forms: if, quote, lambda, define, set!, begin, let</li>
+        </ul>
+    </div>
+
+    <script type="module">
+        import init, { Scheme } from './schemewasm.js';
+
+        let scheme;
+
+        async function initScheme() {
+            await init();
+            scheme = new Scheme();
+            // Run initial example
+            runCode();
+            
+            // Add click listeners to all example buttons
+            document.querySelectorAll('button[data-expr]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const code = btn.getAttribute('data-expr');
+                    document.getElementById('code').value = code;
+                    runCode();
+                });
+            });
+        }
+
+        window.runCode = function() {
+            if (!scheme) return;
+            const code = document.getElementById('code').value;
+            try {
+                const result = scheme.eval(code);
+                document.getElementById('result').textContent = result;
+            } catch (e) {
+                document.getElementById('result').textContent = 'Error: ' + e;
+            }
+        };
+
+        // Handle Enter key in input
+        document.getElementById('code').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                runCode();
+            }
+        });
+
+        initScheme();
+    </script>
+</body>
+</html>
