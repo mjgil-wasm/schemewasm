@@ -1,0 +1,12 @@
+[package]
+name = "schemewasm-wasm-api"
+version = "0.1.0"
+edition = "2021"
+authors = ["Scheme WASM Contributors"]
+description = "wasm-bindgen JS-facing API for Scheme WASM"
+
+[dependencies]
+schemewasm-engine = { path = "../schemewasm-engine" }
+serde = { workspace = true }
+serde_json = { workspace = true }
+wasm-bindgen = { workspace = true }
