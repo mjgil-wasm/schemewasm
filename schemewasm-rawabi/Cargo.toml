@@ -1,0 +1,11 @@
+[package]
+name = "schemewasm-rawabi"
+version = "0.1.0"
+edition = "2021"
+authors = ["Scheme WASM Contributors"]
+description = "Raw Wasm C-style ABI for Scheme WASM"
+
+[dependencies]
+schemewasm-engine = { path = "../schemewasm-engine" }
+serde = { workspace = true }
+serde_json = { workspace = true }
