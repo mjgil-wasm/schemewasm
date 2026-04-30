@@ -1,0 +1,13 @@
+{
+  "name": "schemewasm-demo",
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "start": "./run.sh",
+    "test": "node puppeteer-test.mjs",
+    "build": "wasm-pack build schemewasm --target web --out-dir pkg && cp schemewasm/pkg/* demo/"
+  },
+  "dependencies": {
+    "puppeteer": "^24.42.0"
+  }
+}
