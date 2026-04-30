@@ -1,0 +1,9 @@
+[package]
+name = "schemewasm-test-support"
+version = "0.1.0"
+edition = "2021"
+authors = ["Scheme WASM Contributors"]
+description = "Shared test utilities for Scheme WASM"
+
+[dependencies]
+cap = { workspace = true }
