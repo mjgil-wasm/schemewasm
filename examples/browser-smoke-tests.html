@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>schemewasm Browser Smoke Tests</title>
+    <style>
+        body { font-family: monospace; padding: 20px; }
+        .pass { color: green; }
+        .fail { color: red; }
+        .pending { color: orange; }
+        pre { background: #f0f0f0; padding: 10px; }
+        #results { margin-top: 20px; }
+    </style>
+</head>
+<body>
+    <h1>schemewasm Browser Smoke Tests</h1>
+    <div id="status" class="pending">Loading...</div>
+    <pre id="results"></pre>
+
+    <script type="module">
+        import init, { Scheme } from '../pkg/schemewasm.js';
+
+        const results = [];
+        let scheme;
+
+        function log(msg, type = 'info') {
+            const line = `[${type.toUpperCase()}] ${msg}`;
+            results.push(line);
+            console.log(line);
+            document.getElementById('results').textContent = results.join('\n');
+        }
+
+        function assertEquals(actual, expected, testName) {
+            if (actual === expected) {
+                log(`PASS: ${testName}`, 'pass');
+                return true;
+            } else {
+                log(`FAIL: ${testName} - expected ${expected}, got ${actual}`, 'fail');
+                return false;
+            }
+        }
+
+        async function runTests() {
+            try {
+                log('Initializing schemewasm...');
+                await init();
+                scheme = new Scheme();
+                log('Scheme instance created', 'pass');
+
+                // Test 1: Simple arithmetic
+                log('Running test: Simple arithmetic');
+                const r1 = scheme.eval('(+ 2 3)');
+                assertEquals(r1, '5', 'Simple arithmetic');
+
+                // Test 2: Boolean
+                log('Running test: Boolean truthiness');
+                const r2 = scheme.eval('#t');
+                assertEquals(r2, '#t', 'Boolean true');
+
+                // Test 3: Quote
+                log('Running test: Quote');
+                const r3 = scheme.eval("'foo");
+                assertEquals(r3, 'foo', 'Quote symbol');
+
+                // Test 4: Lambda/closure
+                log('Running test: Lambda and application');
+                const r4 = scheme.eval('((lambda (x) (* x x)) 7)');
+                assertEquals(r4, '49', 'Lambda square');
+
+                // Test 5: Define and use variable
+                log('Running test: Define variable');
+                const r5 = scheme.eval('(begin (define x 42) x)');
+                assertEquals(r5, '42', 'Define variable');
+
+                // Test 6: If
+                log('Running test: If conditional');
+                const r6 = scheme.eval('(if #t "yes" "no")');
+                assertEquals(r6, '"yes"', 'If true branch');
+                const r6b = scheme.eval('(if #f "yes" "no")');
+                assertEquals(r6b, '"no"', 'If false branch');
+
+                // Test 7: List operations
+                log('Running test: List cons');
+                const r7 = scheme.eval('(car (cons 1 2))');
+                assertEquals(r7, '1', 'Cons and car');
+
+                // Test 8: Nested expression
+                log('Running test: Nested expressions');
+                const r8 = scheme.eval('(+ (* 2 3) (- 10 5))');
+                assertEquals(r8, '11', 'Mixed arithmetic');
+
+                // Test 9: Recursive function (tail recursive factorial)
+                log('Running test: Tail recursive factorial');
+                const r9 = scheme.eval('(define (fact n acc) (if (= n 0) acc (fact (- n 1) (* n acc)))) (fact 10 1)');
+                assertEquals(r9, '3628800', 'Tail recursive factorial');
+
+                // Test 10: String
+                log('Running test: String');
+                const r10 = scheme.eval('"hello"');
+                assertEquals(r10, '"hello"', 'String literal');
+
+                // Test 11: Error handling - undefined variable
+                log('Running test: Error handling');
+                try {
+                    scheme.eval('undefined-variable');
+                    log('FAIL: Expected error for undefined variable', 'fail');
+                } catch (e) {
+                    log('Error handling for undefined variable', 'pass');
+                }
+
+                // Test 12: Reset
+                log('Running test: Reset');
+                scheme.eval('(define x 100)');
+                scheme.reset();
+                try {
+                    scheme.eval('x');
+                    log('FAIL: Expected error after reset', 'fail');
+                } catch (e) {
+                    log('Reset clears globals', 'pass');
+                }
+
+                // Test 13: Structured eval
+                log('Running test: evalStructured');
+                const structResult = scheme.evalStructured('(* 6 7)');
+                const parsed = JSON.parse(structResult);
+                if (parsed.tag === 'number' && parsed.details.value === 42) {
+                    log('Structured eval result', 'pass');
+                } else {
+                    log('FAIL: Structured eval unexpected result', 'fail');
+                }
+
+                document.getElementById('status').textContent = 'All tests completed!';
+                document.getElementById('status').className = 'pass';
+
+            } catch (error) {
+                log(`ERROR: ${error.message}`, 'fail');
+                document.getElementById('status').textContent = 'Tests failed';
+                document.getElementById('status').className = 'fail';
+            }
+        }
+
+        runTests();
+    </script>
+</body>
+</html>
