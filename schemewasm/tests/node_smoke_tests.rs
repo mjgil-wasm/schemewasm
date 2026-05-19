@@ -65,9 +65,7 @@ fn run_node_smoke(script: &str, success_marker: &str) {
     if node_supports_disable_wasm_trap_handler() {
         command.arg("--disable-wasm-trap-handler");
     }
-    command
-        .args(["-e", script])
-        .current_dir("/home/m/git/schemewasm");
+    command.args(["-e", script]);
 
     let output = match run_with_timeout(command) {
         Ok(output) => output,
