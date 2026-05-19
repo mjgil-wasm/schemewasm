@@ -222,10 +222,10 @@ impl<'a> Tokenizer<'a> {
 
         // Check for quote-related keywords
         match ident_str {
-            "quote" => return Ok(Token::Quote),
-            "quasiquote" => return Ok(Token::Quasiquote),
-            "unquote" => return Ok(Token::Unquote),
-            "unquote-splicing" => return Ok(Token::UnquoteSplicing),
+            "quote" => Ok(Token::Quote),
+            "quasiquote" => Ok(Token::Quasiquote),
+            "unquote" => Ok(Token::Unquote),
+            "unquote-splicing" => Ok(Token::UnquoteSplicing),
             _ => Ok(Token::Symbol(Symbol::new(ident))),
         }
     }

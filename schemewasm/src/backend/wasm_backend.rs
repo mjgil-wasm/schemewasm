@@ -40,6 +40,7 @@ struct PendingImport {
 }
 
 /// Wasm backend - compiles analyzed AST to direct Wasm output
+#[derive(Default)]
 pub struct WasmBackend {
     module: Module,
     /// All function type signatures (index -> params/results)
@@ -416,12 +417,6 @@ impl WasmBackend {
             Instruction::LocalGet(size_idx),
             Instruction::Call(2), // scheme.gc_alloc
         ]
-    }
-}
-
-impl Default for WasmBackend {
-    fn default() -> Self {
-        Self::new()
     }
 }
 

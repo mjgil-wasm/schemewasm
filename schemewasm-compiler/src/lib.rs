@@ -12,6 +12,7 @@ pub use schemewasm_core::{Core, Sexp, Span, Spanned, Symbol, Value};
 pub const FIRST_USER_GLOBAL_SLOT: u32 = 42;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
+#[allow(dead_code)]
 struct Capture {
     name: String,
 }
@@ -423,7 +424,7 @@ impl Default for Compiler {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use schemewasm_core::{Core, Sexp, Span, Spanned, Symbol};
+    use schemewasm_core::{Core, Sexp, Spanned, Symbol};
 
     fn spanned<T>(node: T, start: usize, end: usize) -> Spanned<T> {
         Spanned::new(node, start, end)
@@ -632,12 +633,17 @@ mod tests {
             Box::new(spanned(
                 Sexp::Pair(
                     Box::new(spanned(Sexp::Number(2.0), 3, 4)),
-                    Box::new(spanned(Sexp::Pair(
-                        Box::new(spanned(Sexp::Number(3.0), 5, 6)),
-                        Box::new(spanned(Sexp::Nil, 6, 7)),
-                    ), 6, 7)),
+                    Box::new(spanned(
+                        Sexp::Pair(
+                            Box::new(spanned(Sexp::Number(3.0), 5, 6)),
+                            Box::new(spanned(Sexp::Nil, 6, 7)),
+                        ),
+                        6,
+                        7,
+                    )),
                 ),
-                3, 7,
+                3,
+                7,
             )),
         );
         let quoted = Sexp::Pair(
@@ -695,7 +701,11 @@ mod tests {
     fn test_compile_begin_with_defines() {
         let mut compiler = Compiler::new();
         let body = vec![
-            spanned(Core::Define(sym("x"), Box::new(spanned(Core::Number(10.0), 7, 9))), 0, 9),
+            spanned(
+                Core::Define(sym("x"), Box::new(spanned(Core::Number(10.0), 7, 9))),
+                0,
+                9,
+            ),
             spanned(Core::Var(sym("x")), 10, 11),
         ];
         let result = compiler.compile_expr(&analyzed(Core::Begin(body)));
@@ -750,7 +760,8 @@ mod tests {
                         spanned(Core::Number(5.0), 8, 9),
                     ],
                 ),
-                4, 9,
+                4,
+                9,
             )),
             Box::new(spanned(Core::Symbol(sym("yes")), 11, 14)),
             Some(Box::new(spanned(Core::Symbol(sym("no")), 16, 18))),
@@ -819,7 +830,7 @@ mod tests {
         assert!(result.is_ok());
         let fn_ = result.unwrap();
         // Should have MakeClosure and potentially nested function
-        assert!(fn_.instructions.len() >= 1);
+        assert!(!fn_.instructions.is_empty());
     }
 
     #[test]
@@ -880,16 +891,13 @@ mod tests {
     #[test]
     fn test_compile_app_no_args() {
         let mut compiler = Compiler::new();
-        let app = Core::App(
-            Box::new(spanned(Core::Var(sym("foo")), 0, 3)),
-            vec![],
-        );
+        let app = Core::App(Box::new(spanned(Core::Var(sym("foo")), 0, 3)), vec![]);
         let result = compiler.compile_expr(&analyzed(app));
         assert!(result.is_ok());
     }
 
     #[test]
-fn test_compile_app_single_arg() {
+    fn test_compile_app_single_arg() {
         let mut compiler = Compiler::new();
         let app = Core::App(
             Box::new(spanned(Core::Var(sym("foo")), 0, 3)),
@@ -914,7 +922,7 @@ fn test_compile_app_single_arg() {
         );
         let result = compiler.compile_expr(&analyzed(app));
         assert!(result.is_ok());
-        let fn_ = result.unwrap();
+        let _fn_ = result.unwrap();
     }
 
     #[test]
@@ -932,7 +940,8 @@ fn test_compile_app_single_arg() {
                             spanned(Core::Number(3.0), 7, 8),
                         ],
                     ),
-                    3, 8,
+                    3,
+                    8,
                 ),
                 spanned(Core::Number(4.0), 10, 11),
             ],

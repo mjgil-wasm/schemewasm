@@ -1015,6 +1015,7 @@ impl Compiler {
     }
 
     /// Compile length as a built-in: (length list)
+    #[allow(dead_code)]
     fn compile_builtin_length(
         &mut self,
         fn_: &mut BytecodeFn,
@@ -1034,6 +1035,7 @@ impl Compiler {
     }
 
     /// Compile reverse as a built-in: (reverse list)
+    #[allow(dead_code)]
     fn compile_builtin_reverse(
         &mut self,
         fn_: &mut BytecodeFn,
@@ -1053,6 +1055,7 @@ impl Compiler {
     }
 
     /// Compile append as a built-in: (append list ...)
+    #[allow(dead_code)]
     fn compile_builtin_append(
         &mut self,
         fn_: &mut BytecodeFn,
@@ -1102,6 +1105,7 @@ impl Compiler {
     /// Compile map as a built-in: (map proc list1 ...)
     /// Compiles all args then emits Map N where N = number of lists
     /// The VM maps proc over all lists, stopping at shortest
+    #[allow(dead_code)]
     fn compile_builtin_map(
         &mut self,
         fn_: &mut BytecodeFn,

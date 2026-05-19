@@ -23,6 +23,12 @@ wasm-pack build schemewasm --target web --out-dir pkg
 wasm-pack build schemewasm --target nodejs --out-dir pkg-node
 ```
 
+### Run
+
+```sh
+./run.sh
+```
+
 ### Test
 
 ```sh

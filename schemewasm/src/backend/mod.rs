@@ -24,7 +24,7 @@ pub use schemewasm_direct_wasm::{
 /// Stub WasmBackend when direct-wasm feature is not enabled
 /// Tests that need WasmBackend should require the direct-wasm feature.
 #[cfg(not(feature = "direct-wasm"))]
-#[derive(Debug)]
+#[derive(Debug, Default)]
 pub struct WasmBackend;
 
 #[cfg(not(feature = "direct-wasm"))]

@@ -6,7 +6,7 @@
 use serde::{Deserialize, Serialize};
 
 /// Evaluation result written to Wasm linear memory
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
 pub struct EvalResult {
     /// Pointer to result string in memory (0 if error)
     pub res_ptr: u32,
@@ -16,17 +16,6 @@ pub struct EvalResult {
     pub err_ptr: u32,
     /// Length of error string
     pub err_len: u32,
-}
-
-impl Default for EvalResult {
-    fn default() -> Self {
-        EvalResult {
-            res_ptr: 0,
-            res_len: 0,
-            err_ptr: 0,
-            err_len: 0,
-        }
-    }
 }
 
 /// Raw Scheme instance for direct Wasm usage

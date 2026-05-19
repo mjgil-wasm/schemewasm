@@ -44,3 +44,4 @@ schemewasm/src/vm_call_fix.txt
 *.swp
 *.swo
 *~
+.ai-history/

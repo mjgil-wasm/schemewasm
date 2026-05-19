@@ -374,7 +374,8 @@ fn test_snapshot_expand_quasiquote_list() {
     let result = expand(&sexp).unwrap();
     // Proper list in quasiquote now expands to list call with quoted elements
     match result.node {
-        Core::App(ref func, _) if matches!(func.node, Core::Var(ref s) if s.as_str() == "list") => {}
+        Core::App(ref func, _) if matches!(func.node, Core::Var(ref s) if s.as_str() == "list") => {
+        }
         other => panic!("expected App(list, ...), got {:?}", other),
     }
 }

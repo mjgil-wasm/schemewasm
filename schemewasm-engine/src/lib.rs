@@ -305,6 +305,12 @@ pub struct Engine {
     last_output: String,
 }
 
+impl Default for Engine {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl fmt::Debug for Engine {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.debug_struct("Engine")
@@ -703,6 +709,7 @@ impl Engine {
         }
     }
 
+    #[allow(clippy::only_used_in_recursion)]
     fn datum_to_value(&mut self, sexp: &Sexp) -> Result<RuntimeValue, String> {
         match sexp {
             Sexp::Nil => Ok(RuntimeValue::Nil),

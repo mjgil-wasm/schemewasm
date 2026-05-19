@@ -69,7 +69,7 @@ impl Expander {
             Sexp::String(s) => Ok(Core::String(s.clone())),
             Sexp::Symbol(s) => Ok(Core::Var(s.clone())),
             Sexp::Vector(elems) => Ok(Core::Vector(elems.clone())),
-            Sexp::Quote(inner) => Ok(Core::Quote(Box::new((**inner).node.clone()))),
+            Sexp::Quote(inner) => Ok(Core::Quote(Box::new(inner.node.clone()))),
             Sexp::Quasiquote(inner) => {
                 self.quasiquote_depth += 1;
                 let result = self.expand_quasiquote_inner(&inner.node);

@@ -51,20 +51,15 @@ const BOOL_TRUE: i64 = (1 << TAG_BITS) | TAG_BOOL;
 const DEFAULT_DATA_OFFSET: u32 = 1024;
 
 /// Direct Wasm generation mode.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum DirectWasmMode {
     /// Emit a no-import module containing the result of a full-subset closed program.
+    #[default]
     StandaloneSnapshot,
     /// Emit a full-subset module that imports a Scheme runtime evaluator.
     RuntimeImported,
     /// Emit a no-import module for immediate-result expressions only.
     StandaloneImmediate,
-}
-
-impl Default for DirectWasmMode {
-    fn default() -> Self {
-        DirectWasmMode::StandaloneSnapshot
-    }
 }
 
 /// Runtime import names used by runtime-imported modules.
@@ -164,23 +159,32 @@ impl DirectWasmBackend {
 
     /// Create a no-import backend for closed full-subset programs.
     pub fn standalone_snapshot() -> Self {
-        let mut options = DirectWasmOptions::default();
-        options.mode = DirectWasmMode::StandaloneSnapshot;
-        DirectWasmBackend { options }
+        DirectWasmBackend {
+            options: DirectWasmOptions {
+                mode: DirectWasmMode::StandaloneSnapshot,
+                ..Default::default()
+            },
+        }
     }
 
     /// Create a runtime-imported backend for full-subset deferred evaluation.
     pub fn runtime_imported() -> Self {
-        let mut options = DirectWasmOptions::default();
-        options.mode = DirectWasmMode::RuntimeImported;
-        DirectWasmBackend { options }
+        DirectWasmBackend {
+            options: DirectWasmOptions {
+                mode: DirectWasmMode::RuntimeImported,
+                ..Default::default()
+            },
+        }
     }
 
     /// Create a no-import backend for immediate-result expression smoke tests.
     pub fn standalone_immediate() -> Self {
-        let mut options = DirectWasmOptions::default();
-        options.mode = DirectWasmMode::StandaloneImmediate;
-        DirectWasmBackend { options }
+        DirectWasmBackend {
+            options: DirectWasmOptions {
+                mode: DirectWasmMode::StandaloneImmediate,
+                ..Default::default()
+            },
+        }
     }
 
     /// Return the active options.
@@ -473,13 +477,14 @@ fn core_to_source(core: &Core) -> String {
         Core::Symbol(s) => format!("'{}", s.as_str()),
         Core::Var(s) => s.as_str().to_string(),
         Core::Quote(sexp) => format!("(quote {})", sexp_to_source(sexp)),
-        Core::Begin(forms) => format!(
-            "(begin{})",
-            forms
-                .iter()
-                .map(|form| format!(" {}", core_to_source(&form.node)))
-                .collect::<String>()
-        ),
+        Core::Begin(forms) => {
+            let mut s = String::new();
+            for form in forms {
+                use std::fmt::Write;
+                write!(&mut s, " {}", core_to_source(&form.node)).unwrap();
+            }
+            format!("(begin{})", s)
+        }
         Core::If(test, then_expr, else_expr) => match else_expr {
             Some(else_expr) => format!(
                 "(if {} {} {})",
@@ -499,24 +504,30 @@ fn core_to_source(core: &Core) -> String {
         Core::Set(name, value) => {
             format!("(set! {} {})", name.as_str(), core_to_source(&value.node))
         }
-        Core::Lambda { params, body } => format!(
-            "(lambda ({}){})",
-            params
-                .iter()
-                .map(|s| s.as_str())
-                .collect::<Vec<_>>()
-                .join(" "),
-            body.iter()
-                .map(|form| format!(" {}", core_to_source(&form.node)))
-                .collect::<String>()
-        ),
-        Core::App(func, args) => format!(
-            "({}{})",
-            core_to_source(&func.node),
-            args.iter()
-                .map(|arg| format!(" {}", core_to_source(&arg.node)))
-                .collect::<String>()
-        ),
+        Core::Lambda { params, body } => {
+            let mut s = String::new();
+            for form in body {
+                use std::fmt::Write;
+                write!(&mut s, " {}", core_to_source(&form.node)).unwrap();
+            }
+            format!(
+                "(lambda ({}){})",
+                params
+                    .iter()
+                    .map(|s| s.as_str())
+                    .collect::<Vec<_>>()
+                    .join(" "),
+                s
+            )
+        }
+        Core::App(func, args) => {
+            let mut s = String::new();
+            for arg in args {
+                use std::fmt::Write;
+                write!(&mut s, " {}", core_to_source(&arg.node)).unwrap();
+            }
+            format!("({}{})", core_to_source(&func.node), s)
+        }
         Core::SyntaxDef(name, _) => format!("(define-syntax {} (syntax-rules ()))", name.as_str()),
         Core::Vector(elems) => format!(
             "#({})",
@@ -601,7 +612,7 @@ fn encode_fixnum(value: f64) -> Result<i64, SchemeError> {
         ));
     }
     let n = value as i64;
-    if n > 0x1FFF_FFFF || n < -(0x1FFF_FFFF_i64) {
+    if !(-(0x1FFF_FFFF_i64)..=0x1FFF_FFFF).contains(&n) {
         return Err(SchemeError::Wasm("fixnum overflow".to_string()));
     }
     Ok((n << TAG_BITS) | TAG_FIXNUM)

@@ -385,33 +385,26 @@ pub fn verify(fn_: &BytecodeFn) -> Result<(), VerifyError> {
             });
         }
 
-        if matches!(instr, Instr::Halt) {
-            if i + 1 < max_instr {
-                return Err(VerifyError::UnreachableAfterHalt { at: i + 1 });
-            }
+        if matches!(instr, Instr::Halt) && i + 1 < max_instr {
+            return Err(VerifyError::UnreachableAfterHalt { at: i + 1 });
         }
 
-        if matches!(instr, Instr::Return) {
-            if depth != 1 {
-                return Err(VerifyError::StackUnderflow {
+        if matches!(instr, Instr::Return) && depth != 1 {
+            return Err(VerifyError::StackUnderflow {
+                at: i,
+                needed: 1,
+                had: depth,
+            });
+        }
+
+        if let Instr::Const(idx) = instr {
+            if *idx as usize >= fn_.constants.len() {
+                return Err(VerifyError::InvalidConstantIndex {
                     at: i,
-                    needed: 1,
-                    had: depth,
+                    index: *idx as usize,
+                    max: fn_.constants.len().saturating_sub(1),
                 });
             }
-        }
-
-        match instr {
-            Instr::Const(idx) => {
-                if *idx as usize >= fn_.constants.len() {
-                    return Err(VerifyError::InvalidConstantIndex {
-                        at: i,
-                        index: *idx as usize,
-                        max: fn_.constants.len().saturating_sub(1),
-                    });
-                }
-            }
-            _ => {}
         }
     }
 

@@ -380,18 +380,16 @@ mod tests {
     #[test]
     fn test_analyze_lambda() {
         let result = analyze_str("(lambda (x) 1)");
-        match result {
-            Ok(s) => assert!(s.contains("lambda")),
-            Err(_) => {}
+        if let Ok(s) = result {
+            assert!(s.contains("lambda"));
         }
     }
 
     #[test]
     fn test_analyze_app() {
         let result = analyze_str("(f a b)");
-        match result {
-            Ok(s) => assert!(s.contains("f")),
-            Err(_) => {}
+        if let Ok(s) = result {
+            assert!(s.contains("f"));
         }
     }
 

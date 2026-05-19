@@ -555,13 +555,19 @@ fn test_conformance_append_single() {
 #[test]
 fn test_conformance_append_two() {
     // (append '(1 2) '(3 4)) => (1 2 3 4)
-    assert_eq!(eval_to_string("(append '(1 2) '(3 4))").unwrap(), "(1 2 3 4)");
+    assert_eq!(
+        eval_to_string("(append '(1 2) '(3 4))").unwrap(),
+        "(1 2 3 4)"
+    );
 }
 
 #[test]
 fn test_conformance_append_three() {
     // (append '(1) '(2) '(3)) => (1 2 3)
-    assert_eq!(eval_to_string("(append '(1) '(2) '(3))").unwrap(), "(1 2 3)");
+    assert_eq!(
+        eval_to_string("(append '(1) '(2) '(3))").unwrap(),
+        "(1 2 3)"
+    );
 }
 
 #[test]
@@ -573,7 +579,10 @@ fn test_conformance_append_with_empty() {
 #[test]
 fn test_conformance_append_result_is_list() {
     // Verify append produces a proper list
-    assert_eq!(eval_to_string("(list? (append '(1 2) '(3 4)))").unwrap(), "#t");
+    assert_eq!(
+        eval_to_string("(list? (append '(1 2) '(3 4)))").unwrap(),
+        "#t"
+    );
 }
 
 #[test]
@@ -586,7 +595,10 @@ fn test_conformance_append_error_non_list() {
 #[test]
 fn test_conformance_append_nested() {
     // (append '((1 2)) '((3 4))) => ((1 2) (3 4))
-    assert_eq!(eval_to_string("(append '((1 2)) '((3 4)))").unwrap(), "((1 2) (3 4))");
+    assert_eq!(
+        eval_to_string("(append '((1 2)) '((3 4)))").unwrap(),
+        "((1 2) (3 4))"
+    );
 }
 
 #[test]
@@ -594,8 +606,14 @@ fn test_conformance_append_preserves_args() {
     // Original lists are not modified - append returns a new list
     // We can verify this by checking that each argument is still accessible
     assert_eq!(eval_to_string("(car (append '(1 2) '(3 4)))").unwrap(), "1");
-    assert_eq!(eval_to_string("(car (cdr (append '(1 2) '(3 4)))))").unwrap(), "2");
-    assert_eq!(eval_to_string("(car (cdr (cdr (append '(1 2) '(3 4)))))").unwrap(), "3");
+    assert_eq!(
+        eval_to_string("(car (cdr (append '(1 2) '(3 4)))))").unwrap(),
+        "2"
+    );
+    assert_eq!(
+        eval_to_string("(car (cdr (cdr (append '(1 2) '(3 4)))))").unwrap(),
+        "3"
+    );
 }
 
 // ============================================================================
@@ -1127,7 +1145,11 @@ fn test_append_nested_lambda_with_shared_param_names() {
     // Both inner and outer lambdas have parameters named 'x'
     // The inner (lambda (x) (length x)) should use its own 'x' parameter
     let result = eval_to_string("((lambda (x) ((lambda (x) (length x)) '(a b))) '(c d))");
-    assert!(result.is_ok(), "nested lambda param shadowing failed: {:?}", result);
+    assert!(
+        result.is_ok(),
+        "nested lambda param shadowing failed: {:?}",
+        result
+    );
     assert_eq!(result.unwrap(), "2");
 }
 
@@ -1142,35 +1164,55 @@ fn test_append_nested_lambda_with_shared_param_names() {
 fn test_length_through_let_binding() {
     // length should be callable as a first-class value through let-bound variable
     let result = eval_to_string("(let ((len length)) (len '(a b c)))");
-    assert!(result.is_ok(), "length through let binding failed: {:?}", result);
+    assert!(
+        result.is_ok(),
+        "length through let binding failed: {:?}",
+        result
+    );
     assert_eq!(result.unwrap(), "3");
 }
 
 #[test]
 fn test_reverse_through_let_binding() {
     let result = eval_to_string("(let ((rev reverse)) (rev '(1 2 3)))");
-    assert!(result.is_ok(), "reverse through let binding failed: {:?}", result);
+    assert!(
+        result.is_ok(),
+        "reverse through let binding failed: {:?}",
+        result
+    );
     assert_eq!(result.unwrap(), "(3 2 1)");
 }
 
 #[test]
 fn test_append_through_let_binding() {
     let result = eval_to_string("(let ((app append)) (app '(1 2) '(3 4)))");
-    assert!(result.is_ok(), "append through let binding failed: {:?}", result);
+    assert!(
+        result.is_ok(),
+        "append through let binding failed: {:?}",
+        result
+    );
     assert_eq!(result.unwrap(), "(1 2 3 4)");
 }
 
 #[test]
 fn test_apply_through_let_binding() {
     let result = eval_to_string("(let ((appl apply)) (appl + '(1 2 3)))");
-    assert!(result.is_ok(), "apply through let binding failed: {:?}", result);
+    assert!(
+        result.is_ok(),
+        "apply through let binding failed: {:?}",
+        result
+    );
     assert_eq!(result.unwrap(), "6");
 }
 
 #[test]
 fn test_map_through_let_binding() {
     let result = eval_to_string("(let ((mp map)) (mp (lambda (x) (+ x 1)) '(1 2 3)))");
-    assert!(result.is_ok(), "map through let binding failed: {:?}", result);
+    assert!(
+        result.is_ok(),
+        "map through let binding failed: {:?}",
+        result
+    );
     assert_eq!(result.unwrap(), "(2 3 4)");
 }
 
@@ -1201,8 +1243,13 @@ fn test_procedure_predicate_on_registered_primitives() {
 #[test]
 fn test_primitives_as_args_to_higher_order_functions() {
     // Pass length as argument to a higher-order function
-    let result = eval_to_string("(let ((apply-len (lambda (f lst) (f lst)))) (apply-len length '(a b)))");
-    assert!(result.is_ok(), "primitive as higher-order arg failed: {:?}", result);
+    let result =
+        eval_to_string("(let ((apply-len (lambda (f lst) (f lst)))) (apply-len length '(a b)))");
+    assert!(
+        result.is_ok(),
+        "primitive as higher-order arg failed: {:?}",
+        result
+    );
     assert_eq!(result.unwrap(), "2");
 }
 
@@ -1210,6 +1257,10 @@ fn test_primitives_as_args_to_higher_order_functions() {
 fn test_map_with_closure_and_global_lookup() {
     // map should work when the procedure is obtained through let binding
     let result = eval_to_string("(let ((my-map map)) (my-map (lambda (x) (* x 2)) '(5 6 7)))");
-    assert!(result.is_ok(), "map with let-bound proc failed: {:?}", result);
+    assert!(
+        result.is_ok(),
+        "map with let-bound proc failed: {:?}",
+        result
+    );
     assert_eq!(result.unwrap(), "(10 12 14)");
 }

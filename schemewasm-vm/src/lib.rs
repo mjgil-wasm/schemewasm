@@ -180,6 +180,7 @@ struct Frame {
     /// Local slots (variables in this frame) - indices into heap
     locals: Vec<usize>,
     /// Saved stack height at frame entry
+    #[allow(dead_code)]
     saved_stack_height: usize,
 }
 
@@ -195,6 +196,7 @@ impl Frame {
     }
 
     /// Get bytecode constant index from frame's constants
+    #[allow(dead_code)]
     fn get_bytecode_constant_index(&self, idx: usize) -> Option<u32> {
         self.func.constants.get(idx).copied()
     }
@@ -439,7 +441,7 @@ impl Vm {
                     Err("cdr expects a pair".to_string())
                 }
             })),
-            "list" => Value::Native(NativeProc::new("list", None, |args| {
+            "list" => Value::Native(NativeProc::new("list", None, |_args| {
                 Ok(Value::Nil) // placeholder
             })),
             "pair?" => Value::Native(NativeProc::new("pair?", Some(1), |args| {
@@ -661,11 +663,13 @@ impl Vm {
     }
 
     /// Get a constant by index from self.constants (BY VALUE, not indices)
+    #[allow(dead_code)]
     fn get_constant(&self, idx: usize) -> Option<&Value> {
         self.constants.get(idx)
     }
 
     /// Get bytecode constant by index from frame's constants BY VALUE
+    #[allow(dead_code)]
     fn get_bytecode_constant(&self, idx: usize) -> Option<Value> {
         self.frames.last().and_then(|f| {
             f.get_bytecode_constant_index(idx)
@@ -674,6 +678,7 @@ impl Vm {
     }
 
     /// Get VM constant by index from self.constants
+    #[allow(dead_code)]
     fn get_vm_constant(&self, idx: usize) -> Option<Value> {
         self.constants.get(idx).cloned()
     }
@@ -699,6 +704,7 @@ impl Vm {
     }
 
     /// Peek at the top of the stack without popping
+    #[allow(dead_code)]
     fn peek(&self) -> Result<usize, String> {
         self.stack
             .last()
@@ -747,8 +753,7 @@ impl Vm {
     pub fn run(&mut self, func: VmBytecodeFn) -> Result<Value, String> {
         let constants = std::mem::take(&mut self.constants);
         let nested_funcs = std::mem::take(&mut self.nested_funcs);
-        let result = self.run_with_constants(func, constants, nested_funcs);
-        result
+        self.run_with_constants(func, constants, nested_funcs)
     }
 
     /// Main execution loop
@@ -1639,7 +1644,7 @@ mod tests {
     #[test]
     fn test_vm_is_proper_list() {
         let heap = Rc::new(RefCell::new(Heap::new()));
-        let mut vm = Vm::with_heap(heap.clone());
+        let _vm = Vm::with_heap(heap.clone());
 
         let nil_idx = heap.borrow_mut().alloc(Value::Nil);
         let three_idx = heap.borrow_mut().alloc(Value::Number(3.0));
@@ -1755,7 +1760,7 @@ mod tests {
     #[test]
     fn test_vm_heap_trace() {
         let heap = Rc::new(RefCell::new(Heap::new()));
-        let mut vm = Vm::with_heap(heap.clone());
+        let _vm = Vm::with_heap(heap.clone());
 
         let nil_idx = heap.borrow_mut().alloc(Value::Nil);
         let two_idx = heap.borrow_mut().alloc(Value::Number(2.0));

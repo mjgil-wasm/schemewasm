@@ -51,16 +51,16 @@ pub enum Instr {
     StoreCar,                // Store value into car of a pair
     StoreCdr,                // Store value into cdr of a pair
     CheckList,               // Check if value is a proper list (result = Bool)
-    Length,                 // Get length of a proper list (result = Number)
-    Reverse,                // Reverse a proper list (result = new list)
-    Append(u8),             // Append N lists (pops N values, pushes result list)
-    Apply(u8),              // Apply callable to final list arg: pop N-1 fixed args + list, expand list, call with all args
-    Map(u8),                // Map over N lists: pop N lists, proc on top, iterate and build results
-    AllocVector(u32),        // Allocate a vector with n elements (pops n values, pushes handle)
+    Length,                  // Get length of a proper list (result = Number)
+    Reverse,                 // Reverse a proper list (result = new list)
+    Append(u8),              // Append N lists (pops N values, pushes result list)
+    Apply(u8), // Apply callable to final list arg: pop N-1 fixed args + list, expand list, call with all args
+    Map(u8),   // Map over N lists: pop N lists, proc on top, iterate and build results
+    AllocVector(u32), // Allocate a vector with n elements (pops n values, pushes handle)
     AllocVectorDynamic, // Allocate a vector with dynamic size from stack (pops size, pushes handle)
     LoadVectorElement(u32), // Load element at index from vector
     StoreVectorElement(u32), // Store element at index into vector
-    VecLength,          // Get length of a vector
+    VecLength, // Get length of a vector
 
     // I/O - output to buffer
     Output, // Pop value, append display to output buffer, push value back (DEPRECATED: use OutputDisplay or OutputWrite)
@@ -437,17 +437,14 @@ pub fn verify(fn_: &BytecodeFn) -> Result<(), VerifyError> {
         }
 
         // Validate constant indices
-        match instr {
-            Instr::Const(idx) => {
-                if *idx as usize >= fn_.constants.len() {
-                    return Err(VerifyError::InvalidConstantIndex {
-                        at: i,
-                        index: *idx as usize,
-                        max: fn_.constants.len().saturating_sub(1),
-                    });
-                }
+        if let Instr::Const(idx) = instr {
+            if *idx as usize >= fn_.constants.len() {
+                return Err(VerifyError::InvalidConstantIndex {
+                    at: i,
+                    index: *idx as usize,
+                    max: fn_.constants.len().saturating_sub(1),
+                });
             }
-            _ => {}
         }
     }
 
