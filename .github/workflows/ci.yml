@@ -102,7 +102,7 @@ jobs:
           test -f ./pkg-browser/schemewasm.js
           test -f ./pkg-browser/schemewasm.d.ts
           grep -q "evalStructured" ./pkg-browser/schemewasm.d.ts
-          grep -q "getOutput" ./pkg-browser/schemewasm.d.ts
+          grep -q "get_output" ./pkg-browser/schemewasm.d.ts
 
   wasm-pack-node:
     name: Wasm-Pack Node Package
@@ -130,6 +130,6 @@ jobs:
           if (scheme.eval('(+ 2 3)') !== '5') process.exit(1);
           scheme.eval('(define x 41)');
           if (scheme.eval('x') !== '41') process.exit(1);
-          const out = scheme.getOutput();
+          const out = scheme.get_output();
           console.log('Node.js smoke test passed');
           NODE
