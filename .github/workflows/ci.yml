@@ -44,9 +44,9 @@ jobs:
           toolchain: 1.85.0
       - name: Build wasm package
         run: |
-          cargo build -p schemewasm --release --target wasm32-unknown-unknown --all-features
           rustup target add wasm32-unknown-unknown
-          cargo install wasm-pack || true
+          cargo build -p schemewasm --release --target wasm32-unknown-unknown --all-features
+          cargo install wasm-pack
           wasm-pack build schemewasm --target nodejs --release --out-dir ./pkg-node
       - name: Run release-mode tests
         run: cargo test --release --workspace --all-features
